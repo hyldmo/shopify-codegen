@@ -1,0 +1,8 @@
+{
+	"current": {
+		"color_primary": "#000000",
+		"color_brand_primary": "{{ shop.brand.colors.primary[0].background }}",
+		"color_brand_secondary": "{% if shop.brand.colors %}{{ shop.brand.colors.secondary[0].background }}{% endif %}"
+	},
+	"presets": {}
+}

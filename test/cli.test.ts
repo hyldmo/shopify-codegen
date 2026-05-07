@@ -117,6 +117,20 @@ test('CLI generates CSS vars in SCSS format and outputs to stdout', async () => 
 	assert(!result.stdout.includes('font'))
 })
 
+test('CLI errors when settings contain unrendered Liquid template values', async () => {
+	// Shopify admin can store unrendered Liquid in settings_data.json (e.g. when a
+	// color is bound to shop.brand.colors). Emitting those values verbatim breaks
+	// the downstream preprocessor with a confusing error pointing at the generated
+	// file — fail fast at codegen time instead, naming each offending key.
+	const result = await runCLI(['css', '--config-path', './test/data/settings_data_liquid.json', '--lang', 'scss'])
+
+	assert.strictEqual(result.code, 1)
+	const output = result.stdout + result.stderr
+	assert(output.includes('color_brand_primary'), 'error must name the offending key')
+	assert(output.includes('color_brand_secondary'), 'error must list every offending key')
+	assert(output.includes('Liquid'), 'error must explain what kind of value was rejected')
+})
+
 test('CLI generates CSS vars in LESS format', async () => {
 	const result = await runCLI(['css', '--config-path', './test/data/settings_data.json', '--lang', 'less'])
 
